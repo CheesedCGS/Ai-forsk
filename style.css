@@ -1,0 +1,390 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+body {
+    background: linear-gradient(145deg, #1e1e3f 0%, #2a1e4a 100%);
+    color: #fff;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+}
+
+/* Шапка */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 30px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.balance {
+    background: #2a2a5a;
+    padding: 8px 20px;
+    border-radius: 30px;
+    font-weight: bold;
+    color: #ffd966;
+    box-shadow: 0 4px 0 #1a1a3a;
+    border: 2px solid #ffd966;
+}
+
+.room-code {
+    background: #3a2a5a;
+    padding: 8px 15px;
+    border-radius: 30px;
+    font-size: 14px;
+    border: 1px solid #a97cf2;
+}
+
+/* Экраны */
+.screen {
+    display: none;
+    animation: fade 0.3s ease;
+}
+.screen.active {
+    display: block;
+}
+@keyframes fade {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+/* Кнопки */
+.btn {
+    border: none;
+    border-radius: 40px;
+    padding: 15px 25px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.1s ease;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.3);
+    width: 100%;
+    margin: 8px 0;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+.btn:active {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 rgba(0,0,0,0.3);
+}
+.btn.primary {
+    background: linear-gradient(145deg, #ff7b2c, #ff5200);
+    color: white;
+}
+.btn.secondary {
+    background: linear-gradient(145deg, #5f4b8b, #3f2b6b);
+    color: #e0d0ff;
+}
+.btn.back {
+    background: linear-gradient(145deg, #3a3a5a, #22223a);
+    color: #ccc;
+    padding: 10px 20px;
+    width: auto;
+    margin-bottom: 15px;
+}
+.btn.action {
+    background: linear-gradient(145deg, #3f8c3f, #1e5e1e);
+    color: white;
+    padding: 12px;
+}
+
+/* Логотип */
+.logo {
+    text-align: center;
+    margin: 40px 0 30px;
+}
+.logo h1 {
+    font-size: 42px;
+    text-shadow: 3px 3px 0 #ff7b2c;
+    letter-spacing: 2px;
+}
+.logo p {
+    color: #c0b0ff;
+    font-size: 18px;
+    margin-top: 5px;
+}
+
+/* Меню */
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+/* Инфо об управлении */
+.controls-info {
+    display: flex;
+    justify-content: space-around;
+    background: rgba(255,255,255,0.1);
+    border-radius: 40px;
+    padding: 15px;
+    margin-top: 20px;
+    font-size: 16px;
+}
+.control-pc, .control-mobile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.control-pc::before {
+    content: "🖥️";
+    font-size: 24px;
+}
+.control-mobile::before {
+    content: "📱";
+    font-size: 24px;
+}
+
+/* Карточки */
+.card {
+    background: rgba(30, 30, 60, 0.8);
+    backdrop-filter: blur(10px);
+    border-radius: 40px;
+    padding: 30px 20px;
+    margin-top: 20px;
+    border: 2px solid #ffa07a;
+    box-shadow: 0 10px 0 #4a2a4a;
+}
+.card h3 {
+    margin-bottom: 20px;
+    color: #ffd966;
+}
+.card input {
+    width: 100%;
+    padding: 15px;
+    background: #2a2a4a;
+    border: 3px solid #6a4a9a;
+    border-radius: 30px;
+    color: white;
+    font-size: 32px;
+    text-align: center;
+    letter-spacing: 8px;
+    margin-bottom: 20px;
+}
+
+/* Лобби */
+.lobby-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+.room-info {
+    text-align: center;
+    margin: 20px 0;
+}
+.room-code-big {
+    font-size: 64px;
+    font-weight: bold;
+    letter-spacing: 15px;
+    color: #ffb347;
+    text-shadow: 4px 4px 0 #b34b00;
+    background: #2a2a4a;
+    padding: 20px;
+    border-radius: 50px;
+    border: 3px solid #ffa500;
+}
+.player-count {
+    font-size: 24px;
+    color: #aaaaff;
+    margin-top: 10px;
+}
+.players-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin: 20px 0;
+}
+.player-slot {
+    background: rgba(255,255,255,0.1);
+    border: 3px solid #6f4f8f;
+    border-radius: 30px;
+    padding: 20px 10px;
+    text-align: center;
+    position: relative;
+}
+.player-slot.killer {
+    border-color: #ff5252;
+    background: rgba(255, 80, 80, 0.2);
+}
+.player-slot.survivor {
+    border-color: #52ff52;
+    background: rgba(80, 255, 80, 0.1);
+}
+.player-slot.empty {
+    opacity: 0.5;
+    border-style: dashed;
+}
+.player-role {
+    font-size: 40px;
+    margin-bottom: 5px;
+}
+.player-name {
+    font-weight: bold;
+    font-size: 16px;
+    word-break: break-word;
+}
+.player-host {
+    position: absolute;
+    top: 5px;
+    right: 15px;
+    font-size: 20px;
+}
+
+/* Магазин */
+.tabs {
+    display: flex;
+    gap: 10px;
+    margin: 20px 0;
+}
+.tab {
+    flex: 1;
+    padding: 15px;
+    border: none;
+    background: #2f2f4f;
+    border-radius: 40px 40px 0 0;
+    font-weight: bold;
+    color: white;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+}
+.tab.active {
+    background: #4f2f7f;
+    border-bottom-color: #ffaa00;
+}
+.tab-content {
+    display: none;
+    background: #2f2f4f;
+    border-radius: 0 0 30px 30px;
+    padding: 20px;
+}
+.tab-content.active {
+    display: block;
+}
+.skins-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+.skin-card {
+    background: #3f3f6f;
+    border-radius: 30px;
+    padding: 15px;
+    text-align: center;
+    border: 2px solid #7f5faf;
+    cursor: pointer;
+    transition: 0.1s;
+}
+.skin-card:active {
+    transform: scale(0.96);
+}
+.skin-card.owned {
+    border-color: gold;
+    background: #5f4f2f;
+}
+.skin-emoji {
+    font-size: 50px;
+    margin-bottom: 5px;
+}
+.skin-name {
+    font-weight: bold;
+}
+.skin-price {
+    color: #ffd966;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+/* Статистика */
+.stats-card {
+    background: #2f2f4f;
+    border-radius: 40px;
+    padding: 30px;
+    border: 3px solid #9f7fcf;
+}
+.stats-card h3 {
+    margin-bottom: 20px;
+    color: #ffd966;
+}
+.stat-item {
+    font-size: 20px;
+    padding: 10px;
+    border-bottom: 1px solid #5f5f8f;
+}
+
+/* Игровой экран */
+.game-header {
+    display: flex;
+    justify-content: space-between;
+    background: #2a2a4a;
+    padding: 10px 20px;
+    border-radius: 40px;
+    margin-bottom: 15px;
+}
+.generators-progress {
+    background: #2a2a4a;
+    padding: 15px;
+    border-radius: 30px;
+    margin: 15px 0;
+}
+.progress-bar {
+    height: 20px;
+    background: #1a1a2e;
+    border-radius: 20px;
+    margin-top: 8px;
+    overflow: hidden;
+}
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #5fcf5f, #ffd966);
+    width: 0%;
+    transition: width 0.2s;
+}
+#gameCanvas {
+    width: 100%;
+    height: auto;
+    background: #1e2a3a;
+    border-radius: 40px;
+    border: 4px solid #6f4f8f;
+    box-shadow: 0 10px 0 #2f1f3f;
+    touch-action: none;
+}
+.game-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+    margin: 20px 0;
+}
+.players-status {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    padding: 10px 0;
+}
+.player-status-card {
+    min-width: 80px;
+    background: #2f2f4f;
+    border-radius: 20px;
+    padding: 10px 5px;
+    text-align: center;
+    border: 2px solid;
+}
+.player-status-card.killer {
+    border-color: #ff5252;
+}
+.player-status-card.survivor {
+    border-color: #52ff52;
+}

@@ -1,918 +1,105 @@
 <!DOCTYPE html>
-<html>
+<html lang="ru">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>2D Forsaken</title>
+    <title>2D Forsaken — Roblox Style</title>
+    <link rel="stylesheet" href="style.css">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-        }
-        
-        body {
-            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a3a 100%);
-            color: white;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            width: 100%;
-            padding: 15px;
-        }
-        
-        /* Экраны */
-        .screen {
-            display: none;
-            animation: fadeIn 0.3s;
-        }
-        
-        .screen.active {
-            display: block;
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        /* Кнопки */
-        .btn {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border: none;
-            border-radius: 15px;
-            color: white;
-            font-weight: bold;
-            font-size: 18px;
-            padding: 15px 30px;
-            margin: 10px 0;
-            cursor: pointer;
-            width: 100%;
-            touch-action: manipulation;
-            transition: all 0.2s;
-            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-        }
-        
-        .btn:active {
-            transform: scale(0.98);
-        }
-        
-        .btn.secondary {
-            background: linear-gradient(135deg, #4a4a6a 0%, #2a2a4a 100%);
-            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-        }
-        
-        /* Карточки */
-        .card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(10px);
-            border-radius: 20px;
-            padding: 20px;
-            margin: 15px 0;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-        
-        /* Баланс */
-        .balance {
-            position: fixed;
-            top: 10px;
-            right: 10px;
-            background: rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(5px);
-            padding: 8px 15px;
-            border-radius: 20px;
-            font-weight: bold;
-            color: #ffd700;
-            z-index: 100;
-            border: 1px solid rgba(255, 215, 0, 0.3);
-        }
-        
-        /* Код комнаты */
-        .room-code-display {
-            font-size: 48px;
-            font-weight: bold;
-            text-align: center;
-            color: #ffd700;
-            letter-spacing: 10px;
-            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
-            margin: 20px 0;
-            font-family: monospace;
-        }
-        
-        /* Сетка игроков */
-        .players-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin: 15px 0;
-        }
-        
-        .player-slot {
-            background: rgba(255, 255, 255, 0.05);
-            border: 2px solid rgba(255, 255, 255, 0.1);
-            border-radius: 15px;
-            padding: 15px;
-            text-align: center;
-            position: relative;
-        }
-        
-        .player-slot.killer {
-            border-color: #ff4444;
-            background: rgba(255, 68, 68, 0.1);
-        }
-        
-        .player-slot.survivor {
-            border-color: #44ff44;
-            background: rgba(68, 255, 68, 0.1);
-        }
-        
-        .player-slot.empty {
-            opacity: 0.5;
-            border-style: dashed;
-        }
-        
-        .player-role-icon {
-            font-size: 30px;
-            margin-bottom: 5px;
-        }
-        
-        .player-name {
-            font-weight: bold;
-            font-size: 14px;
-            word-break: break-word;
-        }
-        
-        /* Управление */
-        .controls-info {
-            display: flex;
-            justify-content: space-around;
-            background: rgba(255, 255, 255, 0.05);
-            border-radius: 15px;
-            padding: 10px;
-            margin: 15px 0;
-            font-size: 14px;
-        }
-        
-        .control-item {
-            text-align: center;
-        }
-        
-        .control-key {
-            background: #2a2a4a;
-            border-radius: 8px;
-            padding: 5px 10px;
-            margin: 5px 0;
-            font-weight: bold;
-            color: #ffd700;
-        }
-    </style>
 </head>
 <body>
-    <div class="balance" id="balanceDisplay">💰 100</div>
-    
-    <div class="container">
-        <!-- Экран 1: Главное меню -->
-        <div id="menuScreen" class="screen active">
-            <div style="text-align: center; margin: 30px 0;">
-                <h1>🎯 2D FORSAKEN</h1>
-                <p style="color: #aaa; margin: 10px 0;">Roblox Style</p>
-            </div>
-            
-            <button class="btn" onclick="showScreen('lobbyScreen'); createRoom()">
-                🏠 СОЗДАТЬ КОМНАТУ
-            </button>
-            
-            <button class="btn secondary" onclick="showScreen('joinScreen')">
-                🔍 НАЙТИ КОМНАТУ
-            </button>
-            
-            <button class="btn secondary" onclick="showScreen('shopScreen'); loadShop()">
-                🛒 МАГАЗИН СКИНОВ
-            </button>
-            
-            <button class="btn secondary" onclick="showScreen('statsScreen')">
-                📊 МОЯ СТАТИСТИКА
-            </button>
-            
-            <div class="controls-info">
-                <div class="control-item">
-                    <div class="control-key">🖥️ ПК</div>
-                    <div>WASD / Стрелки</div>
-                </div>
-                <div class="control-item">
-                    <div class="control-key">📱 Телефон</div>
-                    <div>Свайп / Тап</div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Экран 2: Поиск комнаты -->
-        <div id="joinScreen" class="screen">
-            <button class="btn secondary" onclick="showScreen('menuScreen')" style="margin-bottom: 20px;">
-                ← НАЗАД
-            </button>
-            
-            <div class="card">
-                <h3>🔍 ВВЕДИ КОД КОМНАТЫ</h3>
-                <input type="text" id="roomCodeInput" 
-                       style="width: 100%; padding: 15px; margin: 15px 0; 
-                              background: #2a2a4a; border: 2px solid #4a4a7a; 
-                              border-radius: 10px; color: white; font-size: 24px;
-                              text-align: center; letter-spacing: 5px; text-transform: uppercase;"
-                       placeholder="AB3K7" maxlength="5">
-                
-                <button class="btn" onclick="joinRoom()">
-                    ➡️ ВОЙТИ В КОМНАТУ
-                </button>
-            </div>
-        </div>
-        
-        <!-- Экран 3: Лобби комнаты -->
-        <div id="lobbyScreen" class="screen">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
-                <button class="btn secondary" onclick="leaveRoom()" style="width: auto; padding: 10px 20px;">
-                    ← Выйти
-                </button>
-                <button class="btn" id="startGameBtn" onclick="startGame()" style="width: auto; padding: 10px 20px;" disabled>
-                    ▶️ Старт
-                </button>
-            </div>
-            
-            <div class="card">
-                <div style="text-align: center; margin-bottom: 10px;">КОД КОМНАТЫ</div>
-                <div class="room-code-display" id="roomCode">-----</div>
-                <div style="text-align: center; color: #aaa;" id="playerCount">Игроков: 1/6</div>
-            </div>
-            
-            <div class="players-grid" id="playersGrid"></div>
-        </div>
-</div> <!-- закрываем container из части 2 -->
+    <!-- Шапка с балансом -->
+    <div class="header">
+        <div class="balance" id="balanceDisplay">💰 100</div>
+        <div class="room-code" id="roomCodeDisplay" style="display: none;">Код: <span id="roomCodeValue"></span></div>
+    </div>
 
-<script>
-    const tg = window.Telegram.WebApp;
-    tg.expand();
-    
-    // Данные пользователя
-    const user = {
-        id: tg.initDataUnsafe?.user?.id || 0,
-        name: tg.initDataUnsafe?.user?.first_name || 'Игрок',
-        balance: 100,
-        skins: {
-            killer: ['classic'],
-            survivor: ['classic']
-        },
-        stats: {
-            winsKiller: 0,
-            winsSurvivor: 0,
-            gamesPlayed: 0
-        }
-    };
-    
-    // Данные комнаты
-    let currentRoom = {
-        code: '',
-        players: [],
-        isHost: false
-    };
-    
-    // Переключение экранов
-    function showScreen(screenId) {
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById(screenId).classList.add('active');
-    }
-    
-    // Создание комнаты
-    function createRoom() {
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-        let code = '';
-        for (let i = 0; i < 5; i++) {
-            code += chars[Math.floor(Math.random() * chars.length)];
-        }
-        
-        currentRoom = {
-            code: code,
-            players: [{
-                id: user.id,
-                name: user.name,
-                role: 'killer',  // создатель — убийца
-                status: 'alive',
-                isHost: true
-            }],
-            isHost: true
-        };
-        
-        document.getElementById('roomCode').textContent = code;
-        updatePlayersGrid();
-        checkStartButton();
-    }
-    
-    // Присоединение к комнате
-    function joinRoom() {
-        const code = document.getElementById('roomCodeInput').value.toUpperCase();
-        if (code.length === 5) {
-            // Симуляция: добавляем игрока как выжившего
-            currentRoom = {
-                code: code,
-                players: [{
-                    id: 999, // тестовый киллер
-                    name: 'Киллер',
-                    role: 'killer',
-                    status: 'alive',
-                    isHost: true
-                }, {
-                    id: user.id,
-                    name: user.name,
-                    role: 'survivor',
-                    status: 'alive',
-                    isHost: false
-                }],
-                isHost: false
-            };
-            
-            document.getElementById('roomCode').textContent = code;
-            updatePlayersGrid();
-            showScreen('lobbyScreen');
-        }
-    }
-    
-    // Обновление сетки игроков
-    function updatePlayersGrid() {
-        const grid = document.getElementById('playersGrid');
-        grid.innerHTML = '';
-        
-        // Заполняем существующих игроков
-        currentRoom.players.forEach((player, index) => {
-            const slot = document.createElement('div');
-            slot.className = `player-slot ${player.role}`;
-            slot.innerHTML = `
-                <div class="player-role-icon">${player.role === 'killer' ? '🔪' : '🏃'}</div>
-                <div class="player-name">${player.name}</div>
-                <div class="player-status">${player.isHost ? '👑 Хост' : ''}</div>
-            `;
-            grid.appendChild(slot);
-        });
-        
-        // Добавляем пустые слоты до 6
-        for (let i = currentRoom.players.length; i < 6; i++) {
-            const slot = document.createElement('div');
-            slot.className = 'player-slot empty';
-            slot.innerHTML = `
-                <div class="player-role-icon">❓</div>
-                <div class="player-name">Ожидание...</div>
-            `;
-            grid.appendChild(slot);
-        }
-        
-        document.getElementById('playerCount').textContent = 
-            `Игроков: ${currentRoom.players.length}/6`;
-    }
-    
-    // Проверка кнопки старта
-    function checkStartButton() {
-        const btn = document.getElementById('startGameBtn');
-        if (currentRoom.isHost && currentRoom.players.length >= 2) {
-            btn.disabled = false;
-        } else {
-            btn.disabled = true;
-        }
-    }
-    
-    // Выход из комнаты
-    function leaveRoom() {
-        currentRoom = { code: '', players: [], isHost: false };
-        showScreen('menuScreen');
-    }
-    
-    // Начало игры (переход на игровой экран)
-    function startGame() {
-        if (currentRoom.players.length >= 2) {
-            showScreen('gameScreen');
-            initGame(); // будет в части 4
-        }
-    }
-    
-    // Магазин скинов
-    function loadShop() {
-        document.getElementById('shopScreen').innerHTML = `
-            <button class="btn secondary" onclick="showScreen('menuScreen')" style="margin-bottom: 20px;">
-                ← НАЗАД
-            </button>
-            <div class="tabs">
-                <div class="tab active" onclick="switchShopTab('killer')">🔪 Убийцы</div>
-                <div class="tab" onclick="switchShopTab('survivor')">🏃 Выжившие</div>
-            </div>
-            
-            <div id="killerTab" class="tab-content active">
-                <div class="shop-grid">
-                    <div class="skin-card \${user.skins.killer.includes('classic') ? 'owned' : ''}">
-                        <div class="skin-emoji">🔪</div>
-                        <div class="skin-name">Классический</div>
-                        <div class="skin-price">Бесплатно</div>
-                    </div>
-                    <div class="skin-card \${user.skins.killer.includes('сырок') ? 'owned' : ''}" 
-                         onclick="buySkin('killer', 'сырок', 100)">
-                        <div class="skin-emoji">🧀</div>
-                        <div class="skin-name">Сырок</div>
-                        <div class="skin-price">100</div>
-                    </div>
-                    <div class="skin-card \${user.skins.killer.includes('рейдер') ? 'owned' : ''}"
-                         onclick="buySkin('killer', 'рейдер', 150)">
-                        <div class="skin-emoji">⚡</div>
-                        <div class="skin-name">Рейдер</div>
-                        <div class="skin-price">150</div>
-                    </div>
-                    <div class="skin-card \${user.skins.killer.includes('скинволкер') ? 'owned' : ''}"
-                         onclick="buySkin('killer', 'скинволкер', 200)">
-                        <div class="skin-emoji">🐺</div>
-                        <div class="skin-name">Скинволкер</div>
-                        <div class="skin-price">200</div>
-                    </div>
-                </div>
-            </div>
-            
-            <div id="survivorTab" class="tab-content">
-                <div class="shop-grid">
-                    <div class="skin-card \${user.skins.survivor.includes('classic') ? 'owned' : ''}">
-                        <div class="skin-emoji">🏃</div>
-                        <div class="skin-name">Классический</div>
-                        <div class="skin-price">Бесплатно</div>
-                    </div>
-                    <div class="skin-card \${user.skins.survivor.includes('сырок') ? 'owned' : ''}"
-                         onclick="buySkin('survivor', 'сырок', 100)">
-                        <div class="skin-emoji">🧀</div>
-                        <div class="skin-name">Сырок</div>
-                        <div class="skin-price">100</div>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
-    
-    function switchShopTab(tab) {
-        // Переключение вкладок магазина
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        
-        if (tab === 'killer') {
-            document.querySelector('.tab').classList.add('active');
-            document.getElementById('killerTab').classList.add('active');
-        } else {
-            document.querySelectorAll('.tab')[1].classList.add('active');
-            document.getElementById('survivorTab').classList.add('active');
-        }
-    }
-    
-    function buySkin(role, skinName, price) {
-        if (user.balance >= price && !user.skins[role].includes(skinName)) {
-            user.balance -= price;
-            user.skins[role].push(skinName);
-            document.getElementById('balanceDisplay').textContent = `💰 ${user.balance}`;
-            loadShop(); // перезагружаем магазин
-            alert(`✅ Скин ${skinName} куплен!`);
-        } else if (user.skins[role].includes(skinName)) {
-            alert('❌ У тебя уже есть этот скин');
-        } else {
-            alert('❌ Недостаточно монет');
-        }
-    }
-    
-    // Инициализация баланса
-    document.getElementById('balanceDisplay').textContent = `💰 ${user.balance}`;
-    <!-- Экран 4: Игра -->
-    <div id="gameScreen" class="screen">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
-            <div id="gameRoomCode" style="background: #2a2a4a; padding: 5px 10px; border-radius: 5px;">КОМНАТА</div>
-            <div id="gameTimer" style="background: #2a2a4a; padding: 5px 10px; border-radius: 5px;">⏱️ 00:00</div>
+    <!-- ========== ЭКРАН 1: ГЛАВНОЕ МЕНЮ ========== -->
+    <div id="menuScreen" class="screen active">
+        <div class="logo">
+            <h1>🎯 2D FORSAKEN</h1>
+            <p>Roblox Style</p>
         </div>
-        
-        <!-- Прогресс генераторов -->
-        <div class="card" style="padding: 10px;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                <span>⚡ Генераторы</span>
-                <span id="genCount">0/5</span>
-            </div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="genProgress" style="width: 0%"></div>
-            </div>
+        <div class="menu-buttons">
+            <button class="btn primary" onclick="createRoom()">🏠 СОЗДАТЬ КОМНАТУ</button>
+            <button class="btn secondary" onclick="showScreen('joinScreen')">🔍 НАЙТИ КОМНАТУ</button>
+            <button class="btn secondary" onclick="showScreen('shopScreen')">🛒 МАГАЗИН СКИНОВ</button>
+            <button class="btn secondary" onclick="showScreen('statsScreen')">📊 СТАТИСТИКА</button>
         </div>
-        
-        <!-- Canvas для игры -->
-        <canvas id="gameCanvas" width="400" height="400" 
-                style="width: 100%; height: auto; background: #1a1a2e; border-radius: 10px; margin: 10px 0; touch-action: none;">
-        </canvas>
-        
-        <!-- Кнопки действий -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0;">
-            <button class="btn" id="repairBtn" style="padding: 10px;">🔧 Чинить</button>
-            <button class="btn secondary" id="escapeBtn" style="padding: 10px;" disabled>🚪 Выход</button>
-        </div>
-        
-        <!-- Статус игроков -->
-        <div class="card" style="padding: 10px;">
-            <div style="display: flex; gap: 10px; overflow-x: auto; padding: 5px;" id="gamePlayers"></div>
+        <div class="controls-info">
+            <div class="control-pc">🖥️ WASD / Стрелки</div>
+            <div class="control-mobile">📱 Свайп / Тап</div>
         </div>
     </div>
-</div> <!-- закрываем container -->
 
-<style>
-    /* Дополнительные стили для игры */
-    .progress-bar {
-        width: 100%;
-        height: 10px;
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 5px;
-        overflow: hidden;
-        margin: 10px 0;
-    }
-    
-    .progress-fill {
-        height: 100%;
-        background: linear-gradient(90deg, #44ff44, #ffd700);
-        width: 0%;
-        transition: width 0.3s;
-    }
-    
-    .tabs {
-        display: flex;
-        gap: 5px;
-        margin: 20px 0;
-    }
-    
-    .tab {
-        flex: 1;
-        text-align: center;
-        padding: 10px;
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 10px 10px 0 0;
-        cursor: pointer;
-        border-bottom: 2px solid transparent;
-    }
-    
-    .tab.active {
-        border-bottom-color: #ffd700;
-        background: rgba(255, 255, 255, 0.1);
-    }
-    
-    .tab-content {
-        display: none;
-        padding: 15px;
-        background: rgba(255, 255, 255, 0.05);
-        border-radius: 0 0 10px 10px;
-    }
-    
-    .tab-content.active {
-        display: block;
-    }
-    
-    .shop-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10px;
-        margin: 15px 0;
-    }
-    
-    .skin-card {
-        background: rgba(255, 255, 255, 0.05);
-        border: 2px solid rgba(255, 255, 255, 0.1);
-        border-radius: 15px;
-        padding: 15px;
-        text-align: center;
-        cursor: pointer;
-        transition: all 0.2s;
-    }
-    
-    .skin-card:active {
-        transform: scale(0.95);
-        background: rgba(255, 255, 255, 0.1);
-    }
-    
-    .skin-card.owned {
-        border-color: #ffd700;
-        background: rgba(255, 215, 0, 0.1);
-    }
-    
-    .skin-emoji {
-        font-size: 40px;
-        margin-bottom: 5px;
-    }
-    
-    .skin-name {
-        font-weight: bold;
-        margin-bottom: 5px;
-    }
-    
-    .skin-price {
-        color: #ffd700;
-        font-weight: bold;
-    }
-</style>
-    <script>
-        // Игровые переменные
-        let gameActive = false;
-        let myRole = null;
-        let generators = [false, false, false, false, false];
-        let gameTimer = 0;
-        let timerInterval;
-        
-        // Canvas и управление
-        let canvas, ctx;
-        let killer = { x: 100, y: 100 };
-        let survivors = [{ x: 300, y: 300, alive: true }];
-        let touchX = 0, touchY = 0;
-        const keys = {};
-        
-        // Инициализация игры
-        function initGame() {
-            gameActive = true;
-            // Определяем роль: первый игрок в списке — убийца
-            myRole = (currentRoom.players[0]?.id === user.id) ? 'killer' : 'survivor';
-            generators = [false, false, false, false, false];
-            gameTimer = 0;
-            
-            document.getElementById('gameRoomCode').textContent = currentRoom.code;
-            document.getElementById('genCount').textContent = '0/5';
-            document.getElementById('genProgress').style.width = '0%';
-            document.getElementById('escapeBtn').disabled = true;
-            
-            if (myRole === 'killer') {
-                document.getElementById('repairBtn').style.display = 'none';
-            } else {
-                document.getElementById('repairBtn').style.display = 'block';
-            }
-            
-            updateGamePlayers();
-            startTimer();
-            initCanvas();
-        }
-        
-        // Таймер
-        function startTimer() {
-            if (timerInterval) clearInterval(timerInterval);
-            timerInterval = setInterval(() => {
-                gameTimer++;
-                const mins = Math.floor(gameTimer / 60);
-                const secs = gameTimer % 60;
-                document.getElementById('gameTimer').textContent = 
-                    `⏱️ ${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-            }, 1000);
-        }
-        
-        // Обновление списка игроков в игре
-        function updateGamePlayers() {
-            const container = document.getElementById('gamePlayers');
-            container.innerHTML = '';
-            
-            currentRoom.players.forEach((player, index) => {
-                const role = index === 0 ? '🔪' : '🏃';
-                const status = player.status === 'alive' ? '❤️' : '💀';
-                
-                const div = document.createElement('div');
-                div.style.cssText = `
-                    min-width: 60px;
-                    text-align: center;
-                    padding: 5px;
-                    background: rgba(255,255,255,0.1);
-                    border-radius: 10px;
-                    border: 2px solid ${index === 0 ? '#ff4444' : '#44ff44'};
-                `;
-                div.innerHTML = `
-                    <div>${role}</div>
-                    <div style="font-size: 12px;">${player.name}</div>
-                    <div>${status}</div>
-                `;
-                container.appendChild(div);
-            });
-        }
-        
-        // Ремонт генератора
-        function repairGenerator(index) {
-            if (myRole === 'survivor' && !generators[index]) {
-                generators[index] = true;
-                const completed = generators.filter(g => g).length;
-                
-                document.getElementById('genCount').textContent = `${completed}/5`;
-                document.getElementById('genProgress').style.width = `${(completed/5)*100}%`;
-                
-                if (completed === 5) {
-                    document.getElementById('escapeBtn').disabled = false;
-                }
-            }
-        }
-        
-        // Инициализация canvas
-        function initCanvas() {
-            canvas = document.getElementById('gameCanvas');
-            ctx = canvas.getContext('2d');
-            
-            // Управление с клавиатуры
-            document.addEventListener('keydown', (e) => keys[e.key.toLowerCase()] = true);
-            document.addEventListener('keyup', (e) => keys[e.key.toLowerCase()] = false);
-            
-            // Управление касанием
-            canvas.addEventListener('touchstart', (e) => {
-                e.preventDefault();
-                const rect = canvas.getBoundingClientRect();
-                const scale = canvas.width / rect.width;
-                touchX = (e.touches[0].clientX - rect.left) * scale;
-                touchY = (e.touches[0].clientY - rect.top) * scale;
-            });
-            
-            canvas.addEventListener('touchmove', (e) => {
-                e.preventDefault();
-                const rect = canvas.getBoundingClientRect();
-                const scale = canvas.width / rect.width;
-                touchX = (e.touches[0].clientX - rect.left) * scale;
-                touchY = (e.touches[0].clientY - rect.top) * scale;
-            });
-            
-            canvas.addEventListener('touchend', () => {
-                touchX = 0;
-                touchY = 0;
-            });
-            
-            // Клик по генераторам (для телефона/мыши)
-            canvas.addEventListener('click', (e) => {
-                if (myRole === 'survivor') {
-                    const rect = canvas.getBoundingClientRect();
-                    const scale = canvas.width / rect.width;
-                    const x = (e.clientX - rect.left) * scale;
-                    const y = (e.clientY - rect.top) * scale;
-                    
-                    for (let i = 0; i < 5; i++) {
-                        const gx = 50 + (i % 3) * 150;
-                        const gy = 50 + Math.floor(i / 3) * 150;
-                        
-                        if (Math.abs(x - gx) < 30 && Math.abs(y - gy) < 30 && !generators[i]) {
-                            repairGenerator(i);
-                        }
-                    }
-                }
-            });
-            
-            gameLoop();
-        }
-        
-        // Игровой цикл
-        function gameLoop() {
-            if (!gameActive) return;
-            
-            // Движение
-            if (myRole === 'killer') {
-                if (keys['w']) killer.y -= 3;
-                if (keys['s']) killer.y += 3;
-                if (keys['a']) killer.x -= 3;
-                if (keys['d']) killer.x += 3;
-            } else {
-                // Управление выжившим
-                let moveX = 0, moveY = 0;
-                
-                if (keys['w'] || keys['arrowup']) moveY -= 3;
-                if (keys['s'] || keys['arrowdown']) moveY += 3;
-                if (keys['a'] || keys['arrowleft']) moveX -= 3;
-                if (keys['d'] || keys['arrowright']) moveX += 3;
-                
-                // Свайп управление
-                if (touchX && touchY) {
-                    const dx = touchX - survivors[0].x;
-                    const dy = touchY - survivors[0].y;
-                    const dist = Math.sqrt(dx*dx + dy*dy);
-                    
-                    if (dist > 5) {
-                        survivors[0].x += (dx / dist) * 3;
-                        survivors[0].y += (dy / dist) * 3;
-                    }
-                }
-                
-                survivors[0].x += moveX;
-                survivors[0].y += moveY;
-            }
-            
-            // Границы
-            killer.x = Math.max(20, Math.min(380, killer.x));
-            killer.y = Math.max(20, Math.min(380, killer.y));
-            survivors[0].x = Math.max(20, Math.min(380, survivors[0].x));
-            survivors[0].y = Math.max(20, Math.min(380, survivors[0].y));
-            
-            // Проверка столкновения
-            const dx = killer.x - survivors[0].x;
-            const dy = killer.y - survivors[0].y;
-            const dist = Math.sqrt(dx*dx + dy*dy);
-            
-            if (dist < 30 && myRole === 'killer' && survivors[0].alive) {
-                survivors[0].alive = false;
-                currentRoom.players[1].status = 'dead';
-                updateGamePlayers();
-                alert('💀 Ты поймал выжившего!');
-                
-                // Отправка результата (можно добавить начисление монет)
-                tg.sendData(JSON.stringify({
-                    result: 'killer_win',
-                    room: currentRoom.code
-                }));
-            }
-            
-            draw();
-            requestAnimationFrame(gameLoop);
-        }
-        
-        // Отрисовка
-        function draw() {
-            ctx.clearRect(0, 0, 400, 400);
-            
-            // Генераторы
-            for (let i = 0; i < 5; i++) {
-                const x = 50 + (i % 3) * 150;
-                const y = 50 + Math.floor(i / 3) * 150;
-                
-                ctx.fillStyle = generators[i] ? '#44ff44' : '#ffaa00';
-                ctx.shadowColor = generators[i] ? '#44ff44' : '#ffaa00';
-                ctx.shadowBlur = 10;
-                
-                ctx.beginPath();
-                ctx.arc(x, y, 20, 0, Math.PI * 2);
-                ctx.fill();
-                
-                ctx.fillStyle = '#000';
-                ctx.shadowBlur = 0;
-                ctx.font = 'bold 14px Arial';
-                ctx.fillText(i + 1, x - 7, y + 5);
-            }
-            
-            // Убийца
-            ctx.fillStyle = '#ff4444';
-            ctx.shadowColor = '#ff0000';
-            ctx.shadowBlur = 15;
-            ctx.beginPath();
-            ctx.arc(killer.x, killer.y, 15, 0, Math.PI * 2);
-            ctx.fill();
-            
-            // Выживший
-            if (survivors[0].alive) {
-                ctx.fillStyle = '#44ff44';
-                ctx.shadowColor = '#00ff00';
-                ctx.shadowBlur = 15;
-                ctx.beginPath();
-                ctx.arc(survivors[0].x, survivors[0].y, 12, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            
-            // Стулья
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = '#8B4513';
-            for (let i = 0; i < 3; i++) {
-                ctx.fillRect(320, 50 + i * 40, 30, 30);
-                ctx.fillStyle = '#A0522D';
-                ctx.font = '20px Arial';
-                ctx.fillText('💀', 325, 75 + i * 40);
-            }
-        }
-        
-        // Кнопка ремонта (ближайший генератор)
-        document.getElementById('repairBtn').addEventListener('click', () => {
-            if (myRole !== 'survivor') return;
-            
-            let minDist = Infinity;
-            let nearest = -1;
-            
-            for (let i = 0; i < 5; i++) {
-                if (!generators[i]) {
-                    const gx = 50 + (i % 3) * 150;
-                    const gy = 50 + Math.floor(i / 3) * 150;
-                    const dist = Math.hypot(survivors[0].x - gx, survivors[0].y - gy);
-                    
-                    if (dist < minDist) {
-                        minDist = dist;
-                        nearest = i;
-                    }
-                }
-            }
-            
-            if (nearest !== -1 && minDist < 50) {
-                repairGenerator(nearest);
-            } else {
-                alert('❌ Подойди ближе к генератору');
-            }
-        });
-        
-        // Кнопка побега
-        document.getElementById('escapeBtn').addEventListener('click', () => {
-            if (generators.filter(g => g).length === 5 && myRole === 'survivor') {
-                alert('🚪 Ты сбежал! Победа выживших!');
-                tg.sendData(JSON.stringify({
-                    result: 'survivor_win',
-                    room: currentRoom.code
-                }));
-            }
-        });
-    </script>
+    <!-- ========== ЭКРАН 2: ПОИСК КОМНАТЫ ========== -->
+    <div id="joinScreen" class="screen">
+        <button class="btn back" onclick="showScreen('menuScreen')">← Назад</button>
+        <div class="card">
+            <h3>🔍 Введите код комнаты</h3>
+            <input type="text" id="roomCodeInput" placeholder="AB3K7" maxlength="5" autocomplete="off">
+            <button class="btn primary" onclick="joinRoom()">Войти</button>
+        </div>
+    </div>
+
+    <!-- ========== ЭКРАН 3: ЛОББИ (ОЖИДАНИЕ) ========== -->
+    <div id="lobbyScreen" class="screen">
+        <div class="lobby-header">
+            <button class="btn back" onclick="leaveRoom()">← Выйти</button>
+            <button class="btn primary" id="startGameBtn" onclick="startGame()" disabled>▶ Старт</button>
+        </div>
+        <div class="room-info">
+            <div class="room-code-big" id="roomCodeLobby">-----</div>
+            <div class="player-count" id="playerCount">1/6</div>
+        </div>
+        <div class="players-grid" id="playersGrid"></div>
+    </div>
+
+    <!-- ========== ЭКРАН 4: МАГАЗИН СКИНОВ ========== -->
+    <div id="shopScreen" class="screen">
+        <button class="btn back" onclick="showScreen('menuScreen')">← Назад</button>
+        <div class="tabs">
+            <button class="tab active" data-tab="killer">🔪 Убийцы</button>
+            <button class="tab" data-tab="survivor">🏃 Выжившие</button>
+        </div>
+        <div id="killerTab" class="tab-content active">
+            <div class="skins-grid" id="killerSkins"></div>
+        </div>
+        <div id="survivorTab" class="tab-content">
+            <div class="skins-grid" id="survivorSkins"></div>
+        </div>
+    </div>
+
+    <!-- ========== ЭКРАН 5: СТАТИСТИКА ========== -->
+    <div id="statsScreen" class="screen">
+        <button class="btn back" onclick="showScreen('menuScreen')">← Назад</button>
+        <div class="stats-card">
+            <h3>📊 Твоя статистика</h3>
+            <div class="stat-item">Побед убийцей: <span id="winsKiller">0</span></div>
+            <div class="stat-item">Побед выжившим: <span id="winsSurvivor">0</span></div>
+            <div class="stat-item">Всего игр: <span id="gamesPlayed">0</span></div>
+        </div>
+    </div>
+
+    <!-- ========== ЭКРАН 6: ИГРА ========== -->
+    <div id="gameScreen" class="screen">
+        <div class="game-header">
+            <div class="game-room">Комната: <span id="gameRoomCode">-----</span></div>
+            <div class="game-timer" id="gameTimer">⏱️ 00:00</div>
+        </div>
+        <div class="generators-progress">
+            <span>⚡ Генераторы</span>
+            <span id="genCount">0/5</span>
+            <div class="progress-bar"><div class="progress-fill" id="genProgress"></div></div>
+        </div>
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <div class="game-controls">
+            <button class="btn action" id="repairBtn">🔧 Чинить</button>
+            <button class="btn action" id="escapeBtn" disabled>🚪 Выход</button>
+        </div>
+        <div class="players-status" id="playersStatus"></div>
+    </div>
+
+    <script src="script.js"></script>
 </body>
 </html>
